@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ContextLens — Context-Aware Live Bilingual Meeting Translator &amp; Self-Learning Copilot</title>
+  <meta name="description" content="Windows desktop app (Tauri v2) with bot-free WASAPI Loopback audio capture, screen-share-invisible Stealth HUD for live EN→VI translation, Internal VI+EN Notes, and a 1-click RL self-learning loop from $0 out-of-pocket with Google AI Pro.">
+  <meta property="og:title" content="ContextLens — Context-Aware Live Bilingual Meeting Translator">
+  <meta property="og:description" content="Windows WASAPI Loopback, Dual Mode EN→VI Live &amp; Internal VI+EN Notes, WDA_EXCLUDEFROMCAPTURE Stealth HUD, and post-meeting RL context learning.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="./assets/demo_poster.png">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fafafa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='24' height='24' rx='6' fill='%2309090b' stroke='none'/%3E%3Crect x='4' y='5' width='16' height='11' rx='2'/%3E%3Cpath d='M8 9h5M8 12h8M9 19h6'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('contextlens-theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header" id="top-header">
+    <div class="container header-inner">
+      <a class="brand" href="#video-demo" id="brand-link" aria-label="ContextLens Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="14" rx="3"></rect>
+            <path d="M7 9h6"></path>
+            <path d="M7 13h10"></path>
+            <path d="M9 21h6"></path>
+          </svg>
+        </span>
+        <span class="brand-name">ContextLens</span>
+        <span class="brand-tag">Windows Pilot</span>
+      </a>
+
+      <nav class="site-nav" id="primary-nav" aria-label="Primary navigation">
+        <a href="#video-demo" class="nav-link">Video Demo</a>
+        <a href="#hud-simulator" class="nav-link">HUD Simulator</a>
+        <a href="#pillars" class="nav-link">Architecture</a>
+        <a href="#screenshots" class="nav-link">Screenshots</a>
+        <a href="#finops" class="nav-link">FinOps</a>
+        <a href="#quickstart" class="nav-link">Quick-Start</a>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          id="theme-toggle"
+          class="icon-btn"
+          aria-label="Toggle Light / Dark theme"
+          aria-pressed="true"
+          title="Toggle Light / Dark theme"
+        >
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+
+        <a href="https://github.com/tquoctuan97/context-lens-releases/releases/latest" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Download</a>
+        <a href="#video-demo" id="header-cta-demo" class="btn btn-primary btn-sm">Watch Demo</a>
+
+        <button
+          type="button"
+          id="mobile-nav-toggle"
+          class="icon-btn mobile-only"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="mobile-nav-drawer"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-nav-drawer" id="mobile-nav-drawer" hidden>
+      <div class="container mobile-nav-links">
+        <a href="#video-demo" class="mobile-nav-link">Video Demo</a>
+        <a href="#hud-simulator" class="mobile-nav-link">HUD Simulator</a>
+        <a href="#pillars" class="mobile-nav-link">Architecture</a>
+        <a href="#screenshots" class="mobile-nav-link">Screenshots</a>
+        <a href="#finops" class="mobile-nav-link">FinOps</a>
+        <a href="#quickstart" class="mobile-nav-link">Quick-Start</a>
+        <a href="https://github.com/tquoctuan97/context-lens-releases/releases/latest" target="_blank" rel="noopener noreferrer" class="mobile-nav-link">Download for Windows</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Section 1: Hero & Real Video Player Showcase -->
+    <section id="video-demo" class="hero-section">
+      <div class="container">
+        <div class="hero-copy">
+          <p class="hero-eyebrow">WINDOWS WASAPI LOOPBACK &middot; TAURI V2 DESKTOP &middot; GEMINI EXPLICIT CONTEXT CACHE</p>
+          <h1 class="hero-title">Context-aware live bilingual translation. Self-learning after every meeting.</h1>
+          <p class="hero-subtitle">
+            Bot-free audio capture via <strong>WASAPI Loopback</strong> and <strong>WebRTC AEC3</strong> with a Stealth HUD invisible to screen sharing. Supports <strong>Mode 1</strong> (EN &rarr; VI Live), <strong>Mode 2</strong> (Internal VI+EN Notes), and a one-hotkey <strong>Context RL</strong> feedback loop.
+          </p>
+
+          <div class="hero-ctas">
+            <button type="button" id="hero-play-btn" class="btn btn-primary">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+              </svg>
+              Play Video Demo
+            </button>
+            <a href="#hud-simulator" id="hero-sim-btn" class="btn btn-secondary">
+              Try Interactive HUD
+            </a>
+            <a href="https://github.com/tquoctuan97/context-lens-releases/releases/latest" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+              Download Windows (.exe)
+            </a>
+          </div>
+
+          <ul class="metrics-strip" aria-label="Key performance metrics">
+            <li>
+              <span class="metric-mono">&lt; 0.6s</span>
+              <span>Streaming ASR</span>
+            </li>
+            <li>
+              <span class="metric-mono">~65 MB</span>
+              <span>RAM (Tauri v2)</span>
+            </li>
+            <li>
+              <span class="metric-mono metric-emerald">$0 out-of-pocket</span>
+              <span>with Google AI Pro ($10/mo)</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="video-stage">
+          <div class="window-chrome">
+            <div class="window-chrome-left">
+              <span class="window-title">ContextLens Desktop &mdash; Windows Pilot Walkthrough</span>
+            </div>
+            <div class="window-chrome-right">
+              <span class="chrome-capture-indicator">
+                <span class="live-dot" aria-hidden="true"></span>
+                WDA_EXCLUDEFROMCAPTURE
+              </span>
+            </div>
+          </div>
+
+          <div class="video-frame">
+            <video id="demo-video" controls playsinline preload="metadata" poster="./assets/demo_poster.png">
+              <source src="./assets/contextlens_demo.mp4" type="video/mp4">
+              <source src="./assets/contextlens_demo.webm" type="video/webm">
+              Your browser does not support HTML5 video playback.
+            </video>
+          </div>
+
+          <div class="chapter-bar" role="group" aria-label="Demo video chapters">
+            <button type="button" id="chapter-btn-launcher" class="chapter-btn is-active" data-time="0.1" aria-pressed="true">
+              <span class="chapter-time">00:00</span>
+              <span class="chapter-label">Workspace &amp; Project Picker</span>
+            </button>
+            <button type="button" id="chapter-btn-hud" class="chapter-btn" data-time="2.9" aria-pressed="false">
+              <span class="chapter-time">00:03</span>
+              <span class="chapter-label">Live Translation &amp; Stealth HUD</span>
+            </button>
+            <button type="button" id="chapter-btn-notes" class="chapter-btn" data-time="11.3" aria-pressed="false">
+              <span class="chapter-time">00:11</span>
+              <span class="chapter-label">Meeting Notes &amp; Action Items</span>
+            </button>
+            <button type="button" id="chapter-btn-rl" class="chapter-btn" data-time="14.6" aria-pressed="false">
+              <span class="chapter-time">00:15</span>
+              <span class="chapter-label">Review &amp; Self-Learning (RL)</span>
+            </button>
+            <button type="button" id="chapter-btn-finops" class="chapter-btn" data-time="18.9" aria-pressed="false">
+              <span class="chapter-time">00:19</span>
+              <span class="chapter-label">Context v2 &amp; FinOps $10</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Interactive Bilingual HUD & Context Simulator -->
+    <section id="hud-simulator" class="section border-top">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">INTERACTIVE SIMULATOR</p>
+          <h2 class="section-title">Experience the Stealth HUD &amp; Context RL Loop</h2>
+          <p class="section-desc">
+            Compare raw generic translations against <strong>Hybrid Vietnamese</strong> powered by your Project Context Pack, switch to <strong>Mode 2 (VI+EN Notes)</strong> for internal meetings, or click <strong>Flag &amp; Teach AI</strong> to watch Context upgrade from <code>v1</code> to <code>v2</code>.
+          </p>
+        </div>
+
+        <div class="simulator-shell">
+          <div class="simulator-controls">
+            <div class="control-group" role="group" aria-label="Select session mode">
+              <button type="button" id="hud-mode-1" class="seg-btn is-active" aria-pressed="true">
+                Mode 1: EN &rarr; VI Live
+              </button>
+              <button type="button" id="hud-mode-2" class="seg-btn" aria-pressed="false">
+                Mode 2: Internal VI+EN Notes
+              </button>
+            </div>
+
+            <div class="control-right">
+              <button type="button" id="hud-context-toggle" class="context-toggle-btn" aria-pressed="false">
+                <span class="toggle-indicator" aria-hidden="true"></span>
+                <span id="hud-context-label">Project Context: Off</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="hud-stage">
+            <div class="hud-window" id="hud-preview-card">
+              <div class="hud-topbar">
+                <div class="hud-topbar-left">
+                  <span class="hud-grip" aria-hidden="true">::</span>
+                  <span class="hud-project-name">Core Payment Migration</span>
+                  <span class="hud-route-badge" id="hud-route-badge">AUTO &rarr; VI</span>
+                  <span class="hud-version-badge" id="hud-context-badge">Context Off</span>
+                </div>
+
+                <div class="hud-topbar-right">
+                  <span class="stealth-badge" title="HUD window is invisible when sharing your screen on Zoom, Teams, Meet, or OBS">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"></path>
+                      <path d="m9 12 2 2 4-4"></path>
+                    </svg>
+                    WDA_EXCLUDEFROMCAPTURE
+                  </span>
+                  <span class="hud-timer" id="hud-timer-readout">
+                    <span class="live-dot" aria-hidden="true"></span>
+                    00:05 &middot; $0.00
+                  </span>
+                </div>
+              </div>
+
+              <div class="hud-body" id="hud-body-content" aria-live="polite">
+                <!-- Populated dynamically by main.js -->
+              </div>
+
+              <div class="hud-footer">
+                <div class="hud-footer-meta" id="hud-footer-meta">
+                  <span class="meta-chip" id="hud-model-chip">gemini-3.5-transcribe-live + flash-lite</span>
+                  <span class="meta-chip" id="hud-glossary-count">0 DNT rules active</span>
+                </div>
+
+                <div class="hud-footer-actions">
+                  <button type="button" id="hud-flag-btn" class="btn btn-flag">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
+                      <line x1="4" y1="22" x2="4" y2="15"></line>
+                    </svg>
+                    Flag &amp; Teach AI &mdash; Ctrl+Shift+F
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Inline RL Correction Flow -->
+            <div class="rl-inline-panel" id="hud-rl-panel" hidden>
+              <div class="rl-panel-head">
+                <div>
+                  <span class="rl-kicker">RL REVIEW &middot; 6.0S WAV CLIP CAPTURED [00:02 &ndash; 00:08]</span>
+                  <h3 class="rl-panel-title">Correct mistranslated term to upgrade Project Context Pack</h3>
+                </div>
+                <span class="rl-audio-tag">16kHz Mono WAV &middot; Local Buffer</span>
+              </div>
+
+              <div class="rl-diff-grid">
+                <div class="rl-diff-box rl-diff-before">
+                  <span class="rl-diff-label">Mistranslated Phrase (Raw Output)</span>
+                  <p class="rl-diff-value">"độ trễ người tiêu dùng"</p>
+                </div>
+                <div class="rl-diff-arrow" aria-hidden="true">&rarr;</div>
+                <div class="rl-diff-box rl-diff-after">
+                  <span class="rl-diff-label">Standardized DNT Rule (Keep Original)</span>
+                  <p class="rl-diff-value"><code>Kafka Consumer Lag</code></p>
+                </div>
+              </div>
+
+              <div class="rl-panel-actions">
+                <span class="rl-rule-note">AI Classifier: <strong>DNT (Do-Not-Translate) + ASR Custom Vocab</strong></span>
+                <div class="rl-btn-group">
+                  <button type="button" id="hud-rl-cancel-btn" class="btn btn-ghost btn-sm">Cancel</button>
+                  <button type="button" id="hud-rl-commit-btn" class="btn btn-primary btn-sm">
+                    Approve &amp; Compile Context v2
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="rl-success-banner" id="hud-rl-status" hidden>
+              <span class="status-pill-emerald">
+                <span class="live-dot" aria-hidden="true"></span>
+                DNT rule loaded: "độ trễ người tiêu dùng" &rarr; "Kafka Consumer Lag" (Context v2)
+              </span>
+              <button type="button" id="hud-rl-reset-btn" class="btn btn-ghost btn-sm">Reset Simulation</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: 3 Core Pillars -->
+    <section id="pillars" class="section border-top">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">CORE ARCHITECTURE</p>
+          <h2 class="section-title">Three engineering pillars for zero-friction meetings</h2>
+          <p class="section-desc">
+            Built for bilingual engineers, PMs, and Tech Leads on Windows 10/11 &mdash; lightweight, zero meeting bots, and full per-token cost transparency.
+          </p>
+        </div>
+
+        <div class="pillars-grid">
+          <article class="pillar-item">
+            <div class="pillar-index">01 / Auto Translate Live</div>
+            <h3 class="pillar-title">WASAPI Loopback &amp; Invisible Stealth HUD</h3>
+            <p class="pillar-text">
+              Captures system audio via <strong>WASAPI Loopback</strong> and cancels speaker echo with <strong>WebRTC AEC3</strong>. Subtitles carry <code>WDA_EXCLUDEFROMCAPTURE</code>, staying completely invisible when screen sharing on Zoom, Meet, Teams, or OBS.
+            </p>
+            <ul class="pillar-specs">
+              <li>100% bot-free &mdash; never asks for meeting recording permissions</li>
+              <li>Local VAD strips silence before hitting any API</li>
+              <li>Supports Click-Through mode (emergency unlock via <code>Ctrl+Shift+L</code>)</li>
+            </ul>
+          </article>
+
+          <article class="pillar-item">
+            <div class="pillar-index">02 / Project Context &amp; Dual Mode</div>
+            <h3 class="pillar-title">1,000-Term ASR Vocabulary &amp; Context Caching</h3>
+            <p class="pillar-text">
+              Combines <code>gemini-3.5-transcribe-live</code> (<code>custom_vocabulary</code> up to 1,000 terms) and <code>gemini-3.5-flash-lite</code> with <strong>Explicit Context Caching</strong>. Internal meetings use <strong>Mode 2 (VI+EN Notes)</strong> at just ~$0.06/hr.
+            </p>
+            <ul class="pillar-specs">
+              <li>Auto-rotates WebSockets before 8.5 minutes with zero dropped sentences</li>
+              <li>Hybrid Vietnamese preserves variable names, services, K8s, and PR terms</li>
+              <li>Import READMEs or architecture docs into a Glossary in 3 seconds</li>
+            </ul>
+          </article>
+
+          <article class="pillar-item">
+            <div class="pillar-index">03 / Reinforcement Context Loop</div>
+            <h3 class="pillar-title">Ctrl+Shift+F Freezes a 6-Second Clip to Self-Learn</h3>
+            <p class="pillar-text">
+              Spot a mistranslation mid-call? Hit <code>Ctrl+Shift+F</code> to save a <strong>6-second WAV clip</strong>. After the meeting, open <strong>Review &amp; Self-Learning (RL)</strong> to correct it inline &mdash; the classifier updates DNT/Glossary rules and boosts term priority.
+            </p>
+            <ul class="pillar-specs">
+              <li>Full local history searchable with <strong>SQLite FTS5</strong></li>
+              <li>Accumulates confidence &amp; usage frequency across sessions</li>
+              <li>Upgrades Context Pack from <code>v1 &rarr; v2</code> in a single Approve click</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Interactive Product Screenshot Gallery & Lightbox -->
+    <section id="screenshots" class="section border-top">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">REAL PRODUCT SCREENSHOTS (2880 &times; 1800)</p>
+          <h2 class="section-title">Inside the ContextLens desktop app</h2>
+          <p class="section-desc">
+            Every screen below is captured directly from the live ContextLens build in shadcn/ui Zinc &mdash; click any screenshot to inspect it full-size.
+          </p>
+        </div>
+
+        <div class="gallery-tabs" role="tablist" aria-label="Select app screen">
+          <button type="button" role="tab" id="gallery-tab-0" class="gallery-tab is-active" data-index="0" aria-selected="true">
+            01. Launcher
+          </button>
+          <button type="button" role="tab" id="gallery-tab-1" class="gallery-tab" data-index="1" aria-selected="false">
+            02. Stealth HUD
+          </button>
+          <button type="button" role="tab" id="gallery-tab-2" class="gallery-tab" data-index="2" aria-selected="false">
+            03. Context Pack
+          </button>
+          <button type="button" role="tab" id="gallery-tab-3" class="gallery-tab" data-index="3" aria-selected="false">
+            04. Meeting Notes
+          </button>
+          <button type="button" role="tab" id="gallery-tab-4" class="gallery-tab" data-index="4" aria-selected="false">
+            05. RL Review
+          </button>
+          <button type="button" role="tab" id="gallery-tab-5" class="gallery-tab" data-index="5" aria-selected="false">
+            06. FinOps $10
+          </button>
+        </div>
+
+        <div class="gallery-viewer">
+          <div class="gallery-meta-bar">
+            <div class="gallery-meta-text">
+              <h3 id="gallery-caption-title" class="gallery-caption-title">01. Workspace &amp; Bottom Session Dock (3-Zone Layout)</h3>
+              <p id="gallery-caption-desc" class="gallery-caption-desc">
+                The left sidebar organizes your Project &rarr; Session tree with instant FTS5 search. Along the bottom, the Session Dock switches between Live Translation / Internal Notes, selects languages, and launches Demo Mode with no API key required.
+              </p>
+            </div>
+            <button type="button" id="gallery-zoom-btn" class="btn btn-secondary btn-sm">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <polyline points="9 21 3 21 3 15"></polyline>
+                <line x1="21" y1="3" x2="14" y2="10"></line>
+                <line x1="3" y1="21" x2="10" y2="14"></line>
+              </svg>
+              Zoom Image
+            </button>
+          </div>
+
+          <div class="gallery-stage">
+            <button type="button" id="gallery-main-trigger" class="gallery-main-trigger" aria-label="Open enlarged screenshot in Lightbox">
+              <img
+                id="gallery-main-img"
+                src="./assets/01_workspace_launcher.png"
+                alt="ContextLens Workspace Launcher interface with project tree, Mode 1/Mode 2 switcher, and AI Presets"
+                loading="eager"
+                width="2880"
+                height="1800"
+              >
+            </button>
+          </div>
+
+          <div class="gallery-thumbs" id="gallery-thumbs" aria-label="Preview all screenshots">
+            <button type="button" id="gallery-thumb-0" class="gallery-thumb is-active" data-index="0" aria-label="View Workspace &amp; Launcher screenshot">
+              <div class="gallery-thumb-media">
+                <img src="./assets/01_workspace_launcher.png" alt="ContextLens Workspace Launcher screen" loading="eager" width="2880" height="1800">
+              </div>
+              <span class="gallery-thumb-label">01 &middot; Launcher</span>
+            </button>
+            <button type="button" id="gallery-thumb-1" class="gallery-thumb" data-index="1" aria-label="View Live Bilingual Stealth HUD screenshot">
+              <div class="gallery-thumb-media">
+                <img src="./assets/02_live_bilingual_hud.png" alt="ContextLens Top Floating Stealth HUD with live EN→VI subtitles" loading="eager" width="2880" height="1800">
+              </div>
+              <span class="gallery-thumb-label">02 &middot; Stealth HUD</span>
+            </button>
+            <button type="button" id="gallery-thumb-2" class="gallery-thumb" data-index="2" aria-label="View Context Pack &amp; Glossary screenshot">
+              <div class="gallery-thumb-media">
+                <img src="./assets/03_context_pack_glossary.png" alt="ContextLens Project Context Pack, DNT rules, and ASR Vocabulary editor" loading="eager" width="2880" height="1800">
+              </div>
+              <span class="gallery-thumb-label">03 &middot; Context Pack</span>
+            </button>
+            <button type="button" id="gallery-thumb-3" class="gallery-thumb" data-index="3" aria-label="View Meeting Notes &amp; Action Items screenshot">
+              <div class="gallery-thumb-media">
+                <img src="./assets/04b_meeting_notes.png" alt="Automatically extracted Meeting Notes, Decisions, and Action Items" loading="eager" width="2880" height="1800">
+              </div>
+              <span class="gallery-thumb-label">04 &middot; Meeting Notes</span>
+            </button>
+            <button type="button" id="gallery-thumb-4" class="gallery-thumb" data-index="4" aria-label="View RL Review screenshot">
+              <div class="gallery-thumb-media">
+                <img src="./assets/04_notes_and_rl_review.png" alt="One-step RL feedback and Context Diff approval dialog in ContextLens" loading="eager" width="2880" height="1800">
+              </div>
+              <span class="gallery-thumb-label">05 &middot; RL Review</span>
+            </button>
+            <button type="button" id="gallery-thumb-5" class="gallery-thumb" data-index="5" aria-label="View FinOps &amp; Google AI Pro screenshot">
+              <div class="gallery-thumb-media">
+                <img src="./assets/05_finops_google_ai_pro.png" alt="Google AI Pro $10/month Credit Tracker, Hard-Cap Protection, and API Key Vault" loading="eager" width="2880" height="1800">
+              </div>
+              <span class="gallery-thumb-label">06 &middot; FinOps</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Interactive FinOps Calculator -->
+    <section id="finops" class="section border-top">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">FINOPS &amp; GOOGLE AI PRO ($10/MO CREDIT)</p>
+          <h2 class="section-title">Estimate real API cost for your monthly meeting load</h2>
+          <p class="section-desc">
+            Combine your <strong>$10.00/month Gemini API Credit</strong> from Google AI Pro with Local VAD silence filtering. All Paid Tier traffic is protected so your meeting audio is never used to train models.
+          </p>
+        </div>
+
+        <div class="finops-grid">
+          <div class="finops-controls-panel">
+            <div class="finops-slider-block">
+              <div class="slider-header">
+                <label for="finops-hours-slider" class="slider-label">Monthly meeting hours</label>
+                <span id="finops-hours-value" class="slider-readout">30 hrs / month</span>
+              </div>
+              <input
+                type="range"
+                id="finops-hours-slider"
+                class="range-slider"
+                min="10"
+                max="80"
+                step="1"
+                value="30"
+                aria-label="Monthly meeting hours"
+              >
+              <div class="slider-ticks" aria-hidden="true">
+                <span>10h</span>
+                <span>30h</span>
+                <span>50h</span>
+                <span>80h</span>
+              </div>
+            </div>
+
+            <div class="finops-preset-block">
+              <span class="preset-label">Select AI Preset</span>
+              <div class="preset-buttons" role="group" aria-label="Select AI Preset">
+                <button type="button" id="preset-balanced" class="preset-btn is-active" aria-pressed="true">
+                  <div class="preset-btn-top">
+                    <span class="preset-name">Balanced (Default)</span>
+                    <span class="preset-rate">$0.29/hr</span>
+                  </div>
+                  <p class="preset-desc"><code>gemini-3.5-transcribe-live</code> + <code>3.5-flash-lite</code> &mdash; &lt;0.6s latency and high technical term accuracy.</p>
+                </button>
+                <button type="button" id="preset-ultra-budget" class="preset-btn" aria-pressed="false">
+                  <div class="preset-btn-top">
+                    <span class="preset-name">Ultra-Budget</span>
+                    <span class="preset-rate">$0.19/hr</span>
+                  </div>
+                  <p class="preset-desc">Local VAD Chunks + <code>3.5-flash-lite</code> &mdash; stretches up to ~52 meeting hours inside the $10/month credit.</p>
+                </button>
+              </div>
+            </div>
+
+            <p class="finops-note">
+              Transparency note: Includes a built-in fallback switch to route Post-Session Notes from <code>gemini-3.8-flash</code> to <code>gemini-3.5-flash-lite</code> ahead of the <code>2027-01-01</code> pricing adjustment.
+            </p>
+          </div>
+
+          <div class="finops-results-panel">
+            <div class="finops-cards">
+              <div class="finops-stat-card">
+                <span class="stat-label">Estimated Total API Cost</span>
+                <strong id="finops-total-cost" class="stat-value">$8.70</strong>
+                <span id="finops-rate-formula" class="stat-sub">30 hrs &times; $0.29/hr blended</span>
+              </div>
+
+              <div class="finops-stat-card">
+                <span class="stat-label">Google AI Pro Credit</span>
+                <strong id="finops-credit" class="stat-value">-$10.00</strong>
+                <span id="finops-remaining" class="stat-sub">$1.30 remaining this month</span>
+              </div>
+
+              <div class="finops-stat-card stat-card-highlight" id="finops-oop-card">
+                <span class="stat-label">Actual Out-of-Pocket</span>
+                <strong id="finops-out-of-pocket" class="stat-value is-zero">$0.00</strong>
+                <span id="finops-oop-note" class="stat-sub">Fully covered by $10/mo credit</span>
+              </div>
+            </div>
+
+            <div class="finops-comparison">
+              <h3 class="comparison-title">Cost comparison for the same duration (<span id="comparison-hours-label">30 hrs</span>)</h3>
+
+              <div class="bar-row">
+                <div class="bar-meta">
+                  <span id="bar-selected-label">ContextLens (Balanced &middot; $0.29/hr)</span>
+                  <span id="bar-selected-value" class="bar-amount">$8.70 ($0.00 out-of-pocket)</span>
+                </div>
+                <div class="bar-track">
+                  <div id="bar-selected-fill" class="bar-fill bar-fill-primary" style="width: 15%"></div>
+                </div>
+              </div>
+
+              <div class="bar-row">
+                <div class="bar-meta">
+                  <span>gemini-4-live-translate ($1.43/hr)</span>
+                  <span id="bar-live4-value" class="bar-amount">$42.90</span>
+                </div>
+                <div class="bar-track">
+                  <div id="bar-live4-fill" class="bar-fill bar-fill-muted" style="width: 38%"></div>
+                </div>
+              </div>
+
+              <div class="bar-row">
+                <div class="bar-meta">
+                  <span>Fixed SaaS Meeting Translator ($25+/mo)</span>
+                  <span id="bar-saas-value" class="bar-amount">$25.00+</span>
+                </div>
+                <div class="bar-track">
+                  <div id="bar-saas-fill" class="bar-fill bar-fill-subtle" style="width: 22%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: Windows Quick-Start & Global Hotkeys -->
+    <section id="quickstart" class="section border-top">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">WINDOWS QUICK-START &amp; GLOBAL HOTKEYS</p>
+          <h2 class="section-title">Run locally in minutes &amp; master global hotkeys</h2>
+          <p class="section-desc">
+            Requires <strong>Windows 10 (build 19041 / 2004+) or Windows 11 64-bit</strong>, Node.js &ge; 22, pnpm &ge; 10, Rust toolchain, and Visual Studio Build Tools 2022. API keys are stored securely in <strong>Windows Credential Manager</strong>.
+          </p>
+        </div>
+
+        <div class="quickstart-grid">
+          <div class="quickstart-col">
+            <h3 class="subsection-title">Install &amp; Build (Windows PowerShell)</h3>
+
+            <div class="terminal-group">
+              <div class="terminal-row">
+                <div class="terminal-code">
+                  <span class="cmd-meta">1. Install dependencies (React 19 + Tauri v2)</span>
+                  <pre><code>pnpm install</code></pre>
+                </div>
+                <button type="button" id="copy-cmd-install" class="copy-btn" data-copy="pnpm install">
+                  Copy
+                </button>
+              </div>
+
+              <div class="terminal-row">
+                <div class="terminal-code">
+                  <span class="cmd-meta">2. Run desktop app in Development mode</span>
+                  <pre><code>pnpm tauri dev</code></pre>
+                </div>
+                <button type="button" id="copy-cmd-dev" class="copy-btn" data-copy="pnpm tauri dev">
+                  Copy
+                </button>
+              </div>
+
+              <div class="terminal-row">
+                <div class="terminal-code">
+                  <span class="cmd-meta">3. Package Windows installers (.msi / .exe)</span>
+                  <pre><code>pnpm tauri build</code></pre>
+                </div>
+                <button type="button" id="copy-cmd-build" class="copy-btn" data-copy="pnpm tauri build">
+                  Copy
+                </button>
+              </div>
+            </div>
+
+            <div class="setup-steps">
+              <h3 class="subsection-title">Claim $10/month Google AI Pro Credit (3 Steps)</h3>
+              <ol class="steps-list">
+                <li>
+                  <span class="step-num">01</span>
+                  <span>Sign in to <strong>Google AI Studio</strong> with your <strong>Google AI Pro</strong> account and activate <em>Claim monthly Gemini API credits</em>.</span>
+                </li>
+                <li>
+                  <span class="step-num">02</span>
+                  <span>Link a Cloud Billing account (Google requires a $5 minimum top-up to enable Paid Tier &amp; guarantee meeting data is not used for training).</span>
+                </li>
+                <li>
+                  <span class="step-num">03</span>
+                  <span>Create an API Key and paste it into <strong>FinOps &amp; Settings &rarr; API Key Vault</strong> (saved directly in Windows Credential Manager).</span>
+                </li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="quickstart-col">
+            <h3 class="subsection-title">Global Hotkeys</h3>
+            <div class="table-wrap">
+              <table class="hotkeys-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Shortcut</th>
+                    <th scope="col">In-Meeting Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="hotkey-combo"><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd></span></td>
+                    <td>Flag the latest mistranslated line &amp; freeze a 6-second WAV audio clip for the RL self-learning loop.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="hotkey-combo"><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd></span></td>
+                    <td>Pause or Resume the active audio capture &amp; translation session.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="hotkey-combo"><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>H</kbd></span></td>
+                    <td>Instantly Show / Hide the Top Floating Stealth HUD across any workspace.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="hotkey-combo"><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>L</kbd></span></td>
+                    <td>Emergency unlock for <strong>Click-Through</strong> mode.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="aec-callout">
+              <h4 class="aec-title">Optional Loudspeaker Echo Cancellation (WebRTC AEC3)</h4>
+              <p class="aec-text">
+                If you join calls without headphones, place <code>webrtc-apm.dll</code> from the <code>tauri-plugin-system-audio</code> release into <code>src-tauri/resources/webrtc-apm.dll</code> before building to enable acoustic echo cancellation.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer border-top">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-name">ContextLens</span>
+        <span class="footer-stack">Tauri v2 &middot; Thin Rust + Fat TypeScript &middot; React 19 &middot; shadcn/ui Zinc</span>
+      </div>
+      <div class="footer-links">
+        <a href="#video-demo">Video Demo</a>
+        <a href="#hud-simulator">HUD Simulator</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="#finops">FinOps $10</a>
+        <a href="#quickstart">Quick-Start</a>
+        <a href="https://github.com/tquoctuan97/context-lens-releases" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox-modal" class="lightbox-modal" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption" hidden>
+    <div class="lightbox-backdrop" id="lightbox-backdrop"></div>
+    <div class="lightbox-dialog">
+      <div class="lightbox-header">
+        <p id="lightbox-caption" class="lightbox-caption"></p>
+        <div class="lightbox-controls">
+          <button type="button" id="lightbox-prev" class="icon-btn" aria-label="Previous screenshot">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <button type="button" id="lightbox-next" class="icon-btn" aria-label="Next screenshot">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+          <button type="button" id="lightbox-close" class="icon-btn" aria-label="Close lightbox">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="lightbox-media">
+        <img id="lightbox-img" src="./assets/01_workspace_launcher.png" alt="Enlarged ContextLens screenshot">
+      </div>
+    </div>
+  </div>
+
+  <script src="./main.js"></script>
+</body>
+</html>
